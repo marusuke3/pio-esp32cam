@@ -14,7 +14,7 @@ DNSServer dns;
 void startCameraServer();
 
 const char* ssid = "HG8045-619E-bg";
-const char* password = "mach2525Aloha-";
+const char* password = "m";
 
 
 
