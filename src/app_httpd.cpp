@@ -694,6 +694,11 @@ static esp_err_t index_handler(httpd_req_t *req) {
   }
 }
 
+static esp_err_t captive_handler(httpd_req_t *req)
+{
+    return index_handler(req);
+}
+
 void startCameraServer() {
   httpd_config_t config = HTTPD_DEFAULT_CONFIG();
   config.max_uri_handlers = 16;
@@ -709,6 +714,41 @@ void startCameraServer() {
     .handle_ws_control_frames = false,
     .supported_subprotocol = NULL
 #endif
+  };
+
+  httpd_uri_t android_uri = {
+    .uri = "/generate_204",
+    .method = HTTP_GET,
+    .handler = captive_handler,
+    .user_ctx = NULL
+  };
+
+  httpd_uri_t apple_uri = {
+    .uri = "/hotspot-detect.html",
+    .method = HTTP_GET,
+    .handler = captive_handler,
+    .user_ctx = NULL
+  };
+
+  httpd_uri_t ms_uri = {
+    .uri = "/connecttest.txt",
+    .method = HTTP_GET,
+    .handler = captive_handler,
+    .user_ctx = NULL
+  };
+
+  httpd_uri_t ncsi_uri = {
+    .uri = "/ncsi.txt",
+    .method = HTTP_GET,
+    .handler = captive_handler,
+    .user_ctx = NULL
+  };
+
+  httpd_uri_t gen204_uri = {
+    .uri = "/gen_204",
+    .method = HTTP_GET,
+    .handler = captive_handler,
+    .user_ctx = NULL
   };
 
   httpd_uri_t status_uri = {
@@ -846,6 +886,10 @@ void startCameraServer() {
   log_i("Starting web server on port: '%u'", config.server_port);
   if (httpd_start(&camera_httpd, &config) == ESP_OK) {
     httpd_register_uri_handler(camera_httpd, &index_uri);
+    httpd_register_uri_handler(camera_httpd, &android_uri);
+    httpd_register_uri_handler(camera_httpd, &apple_uri);
+    httpd_register_uri_handler(camera_httpd, &ms_uri);
+    httpd_register_uri_handler(camera_httpd, &ncsi_uri);
     httpd_register_uri_handler(camera_httpd, &cmd_uri);
     httpd_register_uri_handler(camera_httpd, &status_uri);
     httpd_register_uri_handler(camera_httpd, &capture_uri);
